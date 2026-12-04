@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="npx skills add isatanis/agent-skills" src="https://img.shields.io/badge/npx%20skills%20add-isatanis%2Fagent--skills-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28"></a>
+  <a href="https://skills.sh/isatanis/agent-skills"><img alt="skills.sh" src="https://img.shields.io/badge/skills.sh-isatanis%2Fagent--skills-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28"></a>
   <img alt="Works with Cursor" src="https://img.shields.io/badge/Cursor-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
   <img alt="Works with Claude Code" src="https://img.shields.io/badge/Claude%20Code-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
 </p>
@@ -24,6 +24,8 @@ Nothing here is tied to a company, repo, or model. Machine-specific settings (mo
 ```bash
 npx skills add isatanis/agent-skills -g -y
 ```
+
+You can also browse the skills on [skills.sh](https://skills.sh/isatanis/agent-skills).
 
 Then, in a Cursor or Claude Code chat, run the onboarding skill once:
 
