@@ -1,48 +1,45 @@
 ---
 name: post-deploy-qa
 description: >-
-  End-to-end live or staging verification as a real consumer: read-only rollout
-  check, self-service temporary test credentials, full API/UI walkthrough,
-  persistent findings log before any fixes, and mandatory cleanup/key revocation.
   Use when verifying a deploy, QA-ing a release, or proving a ticket will not
-  bounce back.
+  bounce back. Runs E2E consumer checks, logs findings to disk, cleans up keys.
 ---
 
 # Post-Deploy Consumer QA
 
-Verify deployed changes end-to-end the exact way a real user or API consumer experiences them, so tickets do not bounce back.
+Verify deployed changes end-to-end the exact way a real user or API consumer experiences them.
 
 ## 1. Read-Only Rollout Check
 
-- Confirm the target environment and deployed version/image/commit using **read-only** commands (`kubectl get/logs`, health endpoints, version APIs).
-- Never mutate live clusters or shared environments unless explicitly instructed.
+- Confirm target environment and active build/image/commit using **read-only** commands (`kubectl get/logs`, health/version endpoints).
+- Never mutate live cluster infrastructure unless explicitly instructed.
 
-Done when: target environment and active build/version are confirmed.
+Done when: target environment and active version are confirmed.
 
 ## 2. Self-Service Test Credentials (Clean & Masked)
 
-- If authentication is needed, create a scoped temporary test user/org/API key yourself rather than asking the user to run manual commands.
-- **Never print raw secrets or full API keys** in logs, files, or chat (mask them).
-- Ask before making any call with material paid credit/cost impact.
+- On **dev/staging**, create scoped, reversible synthetic test credentials/users/keys yourself rather than asking the user to run manual commands.
+- On **production**, ask explicit confirmation before creating synthetic users, keys, or records.
+- **Never print raw secrets or full API keys** (always mask). Confirm before any call with material paid credit cost.
 
 Done when: working scoped test credentials exist and are tracked for revocation.
 
 ## 3. Walk the Full Consumer Journey (Discover First, Fix Later)
 
-- Test the full path end-to-end (real API calls and/or browser UI), including the exact repro from the ticket plus 1–2 adjacent flows.
-- **Separate discovery from mutation:** do **not** stop on the first bug to start coding a fix. Finish checking the entire surface first.
-- Write every finding (repro steps, expected vs. actual, endpoint/screen, severity) to a durable local markdown file (e.g. `tmp/qa-findings-<date>.md` outside git tracking) so nothing is lost across compaction.
+- Test the full path end-to-end (real API calls and/or browser UI), covering the ticket repro plus 1–2 adjacent flows.
+- **Separate discovery from mutation:** finish checking the entire surface before starting fixes.
+- Write every finding (repro steps, expected vs. actual, endpoint/screen, severity) to `/tmp/qa-findings-<date>.md` (outside any git repo) so nothing is lost across compaction.
 
-Done when: all planned flows are executed and every finding is persisted to disk.
+Done when: all planned flows are executed and every finding is persisted to `/tmp/qa-findings-<date>.md`.
 
 ## 4. Mandatory Cleanup & Key Revocation
 
-Before finishing (whether PASS or FAIL):
-- **Revoke** every temporary API key and delete test users/orgs/collections/scratch data created during QA.
+Before finishing (PASS or FAIL):
+- **Revoke** every temporary API key and delete all synthetic users/orgs/collections/scratch data created during QA.
 - Confirm cleanup succeeded with a read check.
 
-Done when: zero temporary credentials or test artifacts remain in the environment.
+Done when: zero temporary credentials or test artifacts remain.
 
 ## STOP
 
-Report: environment + build verified, pass/fail summary per flow, path to the findings file (if any), and explicit confirmation that all temporary credentials/resources were revoked and cleaned up.
+Report: environment + build verified, pass/fail per flow, findings file path (if any), and explicit confirmation that all temporary credentials/resources were revoked and cleaned up.
