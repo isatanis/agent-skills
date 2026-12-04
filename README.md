@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://skills.sh/isatanis/agent-skills"><img alt="skills.sh" src="https://skills.sh/b/isatanis/agent-skills?style=for-the-badge" height="28"></a>
+  <a href="#install"><img alt="npx skills add isatanis/agent-skills" src="https://img.shields.io/badge/npx%20skills%20add-isatanis%2Fagent--skills-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28"></a>
   <img alt="Works with Cursor" src="https://img.shields.io/badge/Cursor-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
   <img alt="Works with Claude Code" src="https://img.shields.io/badge/Claude%20Code-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
 </p>
