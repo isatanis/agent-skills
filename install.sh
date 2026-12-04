@@ -4,13 +4,22 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${HOME}/.config/agent-skills"
 LOCAL_OVERRIDES="${CONFIG_DIR}/local.md"
+RULE_SRC="${HOME}/.agents/skills/agent-onboard/agent-autonomy.md"
 
 mkdir -p "${CONFIG_DIR}" \
   "${HOME}/.cursor/rules" \
   "${HOME}/.agents/skills" \
   "${HOME}/.claude/skills"
 
-# Create empty local overrides stub if not yet onboarded
+# 1. Symlink all skills into ~/.agents/skills/ and ~/.claude/skills/
+for skill_dir in "${REPO_DIR}/skills"/*; do
+  [ -d "${skill_dir}" ] || continue
+  skill_name="$(basename "${skill_dir}")"
+  ln -sfn "${skill_dir}" "${HOME}/.agents/skills/${skill_name}"
+  ln -sfn "${skill_dir}" "${HOME}/.claude/skills/${skill_name}"
+done
+
+# 2. Create local overrides stub if not yet onboarded
 if [ ! -f "${LOCAL_OVERRIDES}" ]; then
   cat > "${LOCAL_OVERRIDES}" <<'EOF'
 ---
@@ -24,26 +33,18 @@ Not configured yet. Run the `agent-onboard` skill to populate machine- and works
 EOF
 fi
 
-# 1. Cursor global rules
-ln -sfn "${REPO_DIR}/rules/agent-autonomy.md" "${HOME}/.cursor/rules/agent-autonomy.mdc"
+# 3. Cursor global rules (points through ~/.agents/skills so `npx skills update` stays live)
+ln -sfn "${RULE_SRC}" "${HOME}/.cursor/rules/agent-autonomy.mdc"
 ln -sfn "${LOCAL_OVERRIDES}" "${HOME}/.cursor/rules/agent-autonomy-local.mdc"
 
-# 2. Claude Code global rules (~/.claude/CLAUDE.md)
-ln -sfn "${REPO_DIR}/rules/agent-autonomy.md" "${HOME}/.claude/agent-autonomy.md"
+# 4. Claude Code global rules (~/.claude/CLAUDE.md)
+ln -sfn "${RULE_SRC}" "${HOME}/.claude/agent-autonomy.md"
 ln -sfn "${LOCAL_OVERRIDES}" "${HOME}/.claude/agent-autonomy-local.md"
 
 CLAUDE_MD="${HOME}/.claude/CLAUDE.md"
 touch "${CLAUDE_MD}"
 grep -qxF "@agent-autonomy.md" "${CLAUDE_MD}" || printf "\n@agent-autonomy.md\n" >> "${CLAUDE_MD}"
 grep -qxF "@agent-autonomy-local.md" "${CLAUDE_MD}" || printf "@agent-autonomy-local.md\n" >> "${CLAUDE_MD}"
-
-# 3. Symlink all skills into ~/.agents/skills/ and ~/.claude/skills/
-for skill_dir in "${REPO_DIR}/skills"/*; do
-  [ -d "${skill_dir}" ] || continue
-  skill_name="$(basename "${skill_dir}")"
-  ln -sfn "${skill_dir}" "${HOME}/.agents/skills/${skill_name}"
-  ln -sfn "${skill_dir}" "${HOME}/.claude/skills/${skill_name}"
-done
 
 echo "Installed agent-skills from ${REPO_DIR}:"
 echo "  - Cursor rules:  ~/.cursor/rules/agent-autonomy.mdc (+ local overrides)"

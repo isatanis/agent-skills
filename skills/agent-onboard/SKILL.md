@@ -1,47 +1,50 @@
 ---
 name: agent-onboard
 description: >-
-  Configure machine- and workspace-specific overrides (subagent model tiers,
+  Wire the bundled portable agent-autonomy rule into Cursor and Claude Code and
+  configure machine- and workspace-specific overrides (subagent model tiers,
   banned models, default git integration branch, sibling repos, external tools)
-  into ~/.config/agent-skills/local.md so the shared agent-skills repo stays
-  100% portable. Use on first setup on a new machine, when joining a new
-  project/company, or when updating local model/branch preferences.
+  into ~/.config/agent-skills/local.md. Use on first setup after `npx skills add`,
+  on a new machine, when joining a new project, or when updating local defaults.
 ---
 
 # Agent Onboard
 
-Populate or update `~/.config/agent-skills/local.md` with machine- and workspace-specific settings so the main `agent-autonomy.md` rule stays completely generic and portable across repositories.
+Wire the portable `agent-autonomy.md` rule bundled beside this skill and populate `~/.config/agent-skills/local.md` with machine- and workspace-specific overrides so the shared repo stays 100% portable and updates cleanly via `npx skills update`.
 
 ## 1. Inspect Current State
 
-Check whether `~/.config/agent-skills/local.md` already exists and read it. Also inspect the current workspace's git remotes/default branch (e.g. `git symbolic-ref refs/remotes/origin/HEAD` or `AGENTS.md`) so you can suggest accurate defaults instead of making the user type everything from scratch.
+Check:
+1. Where this skill's bundled `agent-autonomy.md` lives (typically `~/.agents/skills/agent-onboard/agent-autonomy.md` or `~/.claude/skills/agent-onboard/agent-autonomy.md`).
+2. Whether `~/.config/agent-skills/local.md` already exists (read it if so).
+3. The active workspace's git default branch (`git symbolic-ref refs/remotes/origin/HEAD` or `AGENTS.md`) so you can suggest accurate defaults.
 
-Done when: existing overrides (if any) and detected repo defaults are known.
+Done when: bundled rule path, existing overrides (if any), and detected repo defaults are known.
 
 ## 2. Ask Focused Onboarding Questions
 
-Ask at most 5 concise questions in one pass (use native structured question UI when available, with sensible pre-filled defaults):
+Ask at most 5 concise questions in one pass (use native structured question UI when available, with pre-filled defaults):
 
 1. **Subagent model routing (for this harness):**
    - Code-writing / fixing subagents
    - High-risk review (security, migrations, cross-layer)
    - Routine review & lightweight mechanical tasks
-   - Any banned / opt-in-only models
+   - Any disallowed / opt-in-only models
 2. **Git & worktree conventions (for active workspace(s)):**
    - Default integration branch (`dev`, `main`, or per-repo exceptions)
    - Whether dedicated worktrees are always required for code changes
-3. **Sibling repos & deployment repos:**
-   - Local paths or repo names that should be cross-checked for contracts, schemas, or infra/env flags
+3. **Sibling & deployment repos:**
+   - Local repo names that should be cross-checked for contracts, schemas, or infra/env flags
 4. **External tools & comms defaults:**
-   - Issue tracker, docs/RFC home, chat tool (e.g. Jira, Notion/Confluence, Slack — draft-only confirmed)
+   - Docs/RFC home, issue tracker, chat tool (confirm draft-only)
 5. **Language preferences:**
    - Chat language(s) vs. durable artifact language (default: match user in chat, English-only for artifacts)
 
 Done when: the user has answered or confirmed the defaults.
 
-## 3. Write Local Overrides
+## 3. Write Local Overrides & Wire Global Rules
 
-Write `~/.config/agent-skills/local.md` with valid Cursor `.mdc` frontmatter so both Cursor (`~/.cursor/rules/agent-autonomy-local.mdc`) and Claude Code (`~/.claude/agent-autonomy-local.md`) load it automatically on every session:
+1. Create `~/.config/agent-skills/local.md` with valid Cursor `.mdc` frontmatter so both Cursor and Claude Code load it automatically:
 
 ```markdown
 ---
@@ -64,17 +67,34 @@ alwaysApply: true
 
 ## Sibling & Infra Repos
 - `<repo-a>`: `<role>`
-- `<repo-b>`: `<role>`
 
 ## External Tools & Language
 - Docs/RFCs: `<tool>` | Issues: `<tool>` | Chat: `<tool> (draft-only)`
 - Chat language: `<langs>` | Durable artifacts: `<lang>`
 ```
 
-Verify that `~/.cursor/rules/agent-autonomy-local.mdc` and `~/.claude/agent-autonomy-local.md` symlink to `~/.config/agent-skills/local.md`. If not, tell the user to run `install.sh` (or run it if the repo path is known).
+2. Symlink the bundled `agent-autonomy.md` and `~/.config/agent-skills/local.md` for every installed harness (pointing to the installed skill path so `npx skills update` automatically updates the global rule too):
 
-Done when: `~/.config/agent-skills/local.md` is written and symlinked for the active harness(es).
+```bash
+RULE_SRC="<resolved-path-to-agent-onboard/agent-autonomy.md>"
+LOCAL_CFG="${HOME}/.config/agent-skills/local.md"
+
+# Cursor
+mkdir -p "${HOME}/.cursor/rules"
+ln -sfn "${RULE_SRC}" "${HOME}/.cursor/rules/agent-autonomy.mdc"
+ln -sfn "${LOCAL_CFG}" "${HOME}/.cursor/rules/agent-autonomy-local.mdc"
+
+# Claude Code
+mkdir -p "${HOME}/.claude"
+ln -sfn "${RULE_SRC}" "${HOME}/.claude/agent-autonomy.md"
+ln -sfn "${LOCAL_CFG}" "${HOME}/.claude/agent-autonomy-local.md"
+touch "${HOME}/.claude/CLAUDE.md"
+grep -qxF "@agent-autonomy.md" "${HOME}/.claude/CLAUDE.md" || printf "\n@agent-autonomy.md\n" >> "${HOME}/.claude/CLAUDE.md"
+grep -qxF "@agent-autonomy-local.md" "${HOME}/.claude/CLAUDE.md" || printf "@agent-autonomy-local.md\n" >> "${HOME}/.claude/CLAUDE.md"
+```
+
+Done when: `~/.config/agent-skills/local.md` is written and both global rule symlinks resolve cleanly.
 
 ## STOP
 
-Show a short 5-line summary of the saved overrides and confirm that the shared `agent-skills` repo was not modified.
+Show a short 5-line summary of the wired rule paths and saved overrides, and confirm the shared `agent-skills` repo was not modified.
