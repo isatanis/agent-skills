@@ -56,6 +56,7 @@ Done when: diff is slop-free and any coupled infra/sibling PR need is flagged.
 ## 5. Final Verification & Open PR
 
 - Run linter/formatter and the **full relevant test suite** once on the final commit (targeted tests mid-loop, full suite only here).
-- Open the PR in **English** with: concise summary, behavioral delta, before/after validation evidence, flag/breaking-change notes, and linked issue/RFC.
+- Draft the PR in **English** (concise summary, behavioral delta, before/after validation evidence, flag/breaking-change notes, linked issue/RFC).
+- **Confirm PR title, base branch, and summary with the user before publishing** (skip confirmation only if the user explicitly asked to open the PR in this turn).
 
-Done when: lint + full suite pass and the PR URL is created (or ready to push if local-only was requested).
+Done when: lint + full suite pass and the approved PR is opened (or draft summary returned).

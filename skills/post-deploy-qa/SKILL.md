@@ -16,13 +16,13 @@ Verify deployed changes end-to-end the exact way a real user or API consumer exp
 
 Done when: target environment and active version are confirmed.
 
-## 2. Self-Service Test Credentials (Clean & Masked)
+## 2. Self-Service Test Credentials (Keep Secrets Out of Model Context)
 
-- On **dev/staging**, create scoped, reversible synthetic test credentials/users/keys yourself rather than asking the user to run manual commands.
+- On **dev/staging**, create scoped, reversible synthetic test credentials via shell commands that write the token directly into a `chmod 600` temp file (e.g. `/tmp/qa-creds.env`, never printed to stdout) so the raw secret never enters model context; reference it via `$QA_API_KEY` in subsequent commands.
 - On **production**, ask explicit confirmation before creating synthetic users, keys, or records.
-- **Never print raw secrets or full API keys** (always mask). Confirm before any call with material paid credit cost.
+- **Never print raw secrets or full API keys** in stdout, logs, findings files, or chat. Confirm before any call with material paid credit cost.
 
-Done when: working scoped test credentials exist and are tracked for revocation.
+Done when: working scoped test credentials are stored in a `chmod 600` temp file and tracked for revocation.
 
 ## 3. Walk the Full Consumer Journey (Discover First, Fix Later)
 
@@ -35,7 +35,7 @@ Done when: all planned flows are executed and every finding is persisted to `/tm
 ## 4. Mandatory Cleanup & Key Revocation
 
 Before finishing (PASS or FAIL):
-- **Revoke** every temporary API key and delete all synthetic users/orgs/collections/scratch data created during QA.
+- **Revoke** every temporary API key, delete `/tmp/qa-creds.env`, and remove all synthetic users/orgs/collections/scratch data created during QA.
 - Confirm cleanup succeeded with a read check.
 
 Done when: zero temporary credentials or test artifacts remain.
