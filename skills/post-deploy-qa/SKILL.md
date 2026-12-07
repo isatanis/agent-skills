@@ -18,7 +18,7 @@ Done when: target environment and active version are confirmed.
 
 ## 2. Self-Service Test Credentials (Keep Secrets Out of Model Context)
 
-- On **dev/staging**, create scoped, reversible synthetic test credentials via shell commands that write the token directly into a `chmod 600` temp file (e.g. `/tmp/qa-creds.env`, never printed to stdout) so the raw secret never enters model context; reference it via `$QA_API_KEY` in subsequent commands.
+- On **dev/staging**, create scoped, reversible synthetic test credentials (following the repo's own `AGENTS.md` / scripts) and write the token directly into a `chmod 600` temp file (e.g. `/tmp/qa-creds.env`, never printed to stdout) with `trap 'rm -f /tmp/qa-creds.env' EXIT` so the raw secret never enters model context or lingers on failure; reference it via `$QA_API_KEY`.
 - On **production**, ask explicit confirmation before creating synthetic users, keys, or records.
 - **Never print raw secrets or full API keys** in stdout, logs, findings files, or chat. Confirm before any call with material paid credit cost.
 
@@ -28,9 +28,9 @@ Done when: working scoped test credentials are stored in a `chmod 600` temp file
 
 - Test the full path end-to-end (real API calls and/or browser UI), covering the ticket repro plus 1–2 adjacent flows.
 - **Separate discovery from mutation:** finish checking the entire surface before starting fixes.
-- Write every finding (repro steps, expected vs. actual, endpoint/screen, severity) to `/tmp/qa-findings-<date>.md` (outside any git repo) so nothing is lost across compaction.
+- Write every finding (repro steps, expected vs. actual, endpoint/screen, severity) to `~/.config/agent-skills/qa/findings-<YYYYMMDD-HHMMSS>.md` (`mkdir -p` first; outside any git repo, survives reboots and multiple runs per day).
 
-Done when: all planned flows are executed and every finding is persisted to `/tmp/qa-findings-<date>.md`.
+Done when: all planned flows are executed and every finding is persisted to `~/.config/agent-skills/qa/findings-<YYYYMMDD-HHMMSS>.md`.
 
 ## 4. Mandatory Cleanup & Key Revocation
 

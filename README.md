@@ -92,7 +92,7 @@ The global rule is a symlink into the installed `agent-onboard` skill folder, so
 | [`own-pr-shepherd`](skills/own-pr-shepherd/SKILL.md) | Managing your **already-open** or stacked PRs | Sweeps only your PRs, triages review comments critically (fixes real bugs, drafts pushback on weak nits), fixes CI/conflicts, rebases bottom-up, and prints exact merge order |
 | [`rfc-lifecycle`](skills/rfc-lifecycle/SKILL.md) | Researching a design or writing/updating an RFC | Verifies assumptions in code & sibling repos, runs local evals first, gets an independent audit, checks RFC numbering, and holds replies to reviewers until you approve |
 | [`stakeholder-draft`](skills/stakeholder-draft/SKILL.md) | Replying in Slack, writing release notes, or messaging PMs/execs | Fact-checks against code/config, matches tone and length to the reader, and **always saves as a draft** |
-| [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | Verifying a deploy or release | Tests end-to-end like a real consumer, keeps temporary dev/staging tokens out of model context, logs every finding to `/tmp` before fixing, and cleans up/revokes keys |
+| [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | Verifying a deploy or release | Tests end-to-end like a real consumer, keeps temporary dev/staging tokens out of model context, logs every finding to `~/.config/agent-skills/qa/` before fixing, and cleans up/revokes keys |
 
 Skills trigger automatically from their descriptions. You can also call them directly by name, for example `/pre-pr-gate`.
 
@@ -134,7 +134,7 @@ cd agent-skills
 ./install.sh
 ```
 
-`install.sh` symlinks every skill into `~/.agents/skills/` (and `~/.claude/skills/` if Claude Code is installed), links the global rule into Cursor and Claude Code, and links `local.md` if it exists. Edits in the clone take effect right away. If a copied skill folder from an earlier `npx skills add` is in the way, the installer replaces it with the symlink.
+`install.sh` symlinks every skill into `~/.agents/skills/` (and `~/.claude/skills/` if Claude Code is installed), links the global rule into Cursor and Claude Code, and links `local.md` if it exists. Edits in the clone take effect right away. If an existing non-symlink skill folder is in the way, the installer backs it up to `<name>.bak.<timestamp>` before creating the symlink.
 
 ## Repository layout
 

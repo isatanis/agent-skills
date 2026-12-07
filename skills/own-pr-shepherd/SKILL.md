@@ -1,8 +1,8 @@
 ---
 name: own-pr-shepherd
 description: >-
-  Use when managing your own already-open or stacked PRs: triage reviews
-  critically, fix CI/conflicts, rebase bottom-up, and output exact merge order.
+  Use to check open PRs, address review comments, or rebase a PR stack (not for
+  new PRs; use pre-pr-gate). Triages reviews, fixes CI, gives merge order.
 ---
 
 # Own PR Shepherd
@@ -19,7 +19,13 @@ Done when: exact authored PR list and stack order are confirmed.
 
 ## 2. Critically Triage Review Comments
 
-For each unresolved review comment or thread:
+Fetch unresolved threads via GraphQL (GitHub REST does not expose `isResolved`):
+
+```bash
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:50){nodes{id isResolved path comments(first:10){nodes{author{login} body}}}}}}}' -f o=OWNER -f r=REPO -F n=NUMBER
+```
+
+For each unresolved review thread:
 1. Verify the reviewer's claim against actual code and tests.
 2. Classify each comment:
    - **Valid bug / blocker / clear improvement** → fix cleanly.
@@ -31,7 +37,7 @@ Done when: every unresolved thread has a concrete fix or an approved pushback re
 ## 3. Fix, Rebase Stack & Verify CI
 
 - Apply fixes in the PR's dedicated worktree (targeted tests mid-loop, full relevant suite on final push; re-run local validation if a fix changes runtime behavior).
-- After an upstream PR merges, rebase downstream PRs cleanly in **bottom-up** order.
+- After an upstream PR merges, rebase downstream PRs cleanly in **bottom-up** order. If the upstream PR was **squash-merged**, use `git rebase --onto <base> <old-upstream-tip>` instead of a plain rebase so squashed commits are not replayed.
 - Reply explicitly on every addressed thread: routine factual replies (e.g. `Fixed in <sha>`) may be posted after pushing the fix; pushback replies require approval from §2.
 - Check `gh pr checks` across every PR in the stack.
 

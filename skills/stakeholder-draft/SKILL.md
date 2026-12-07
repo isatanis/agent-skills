@@ -24,7 +24,7 @@ Done when: every claim in the planned message is verified.
 - **PM / Leadership / Broad team:** outcomes, impact, timeline, and blockers in 3–5 short lines — no file names, internal flags, or engineering minutiae.
 - **Engineers / SRE:** crisp technical delta, concrete links/PRs, and exact action needed.
 
-Tone: short, scannable, natural greeting when appropriate, polite, constructive, zero finger-pointing, zero unsolicited opinions.
+Tone: short, scannable, natural greeting when appropriate, polite, constructive, zero finger-pointing, zero unsolicited opinions. See [samples.md](samples.md) for concrete PM vs. engineer tone examples.
 
 Done when: draft is concise, jargon-free for its audience, and strictly factual.
 

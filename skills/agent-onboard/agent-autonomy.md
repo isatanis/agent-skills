@@ -19,7 +19,7 @@ Portable standing rules for every repo. Machine/workspace overrides live in `~/.
 - **Verify directly:** check code, live configs, sibling repos, and existing doc/RFC IDs before asserting facts.
 - **Prove locally:** before opening a PR or publishing an RFC, run your own commands and validate end-to-end against real data/endpoints with before-vs-after proof and zero regressions.
 - **Push back & stay simple:** voice objections *before* implementing flawed premises, weak review comments, or overengineered phases; avoid one-off sample hacks and design generically.
-- **Independent review:** before opening a PR, publishing an RFC, or sending an external audit, run a fresh independent reviewer subagent (never rely on self-review).
+- **Independent review:** before opening a PR, publishing an RFC, or sending an external audit, run a fresh independent reviewer subagent (never rely on self-review; trivial 1-line/docs-only fixes exempt).
 
 ## 3. Workflow Gates
 
@@ -28,7 +28,7 @@ Portable standing rules for every repo. Machine/workspace overrides live in `~/.
 
 ## 4. Communication & External Writes
 
-- **Language:** match the user's language in chat; keep all durable artifacts (code, comments, commits, PRs, RFCs, docs, handoffs) **English-only**.
+- **Language:** match the user's language in chat; keep durable artifacts (code, comments, commits, PRs, RFCs, docs, handoffs) **English-only by default** (unless overridden in `local.md`).
 - **Approval gate:** never send Slack messages directly (always save as draft) and never publish/edit shared docs (Notion, Confluence) or post non-trivial pushback replies without explicit approval. Use `stakeholder-draft` for external comms.
 - **Plain deltas:** explain changes and audits step by step in plain language without jargon walls.
 

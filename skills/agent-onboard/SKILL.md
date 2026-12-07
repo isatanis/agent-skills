@@ -41,7 +41,7 @@ Done when: the user confirms or answers the defaults.
 
 ## 3. Write Local Overrides & Wire Installed Harnesses
 
-1. Write `~/.config/agent-skills/local.md` (with Cursor `.mdc` frontmatter; Claude Code `~/.claude/rules/` strips YAML frontmatter automatically):
+1. Write `~/.config/agent-skills/local.md` (Cursor reads `alwaysApply: true`; Claude Code loads `~/.claude/rules/*.md` globally when `paths:` is omitted):
 
 ```markdown
 ---

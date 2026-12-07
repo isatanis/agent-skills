@@ -1,8 +1,8 @@
 ---
 name: pre-pr-gate
 description: >-
-  Use before creating a new PR or self-reviewing a branch ready to open. Runs
-  local validation, 1 bounded independent review, diff cleanup, and final tests.
+  Use before opening a new PR or finalizing a branch (not for already-open PRs;
+  use own-pr-shepherd). Runs local validation, 1 review, diff cleanup, tests.
 ---
 
 # Pre-PR Gate

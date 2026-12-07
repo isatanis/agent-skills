@@ -10,8 +10,9 @@ link_skill() {
   local src="$1"
   local dest="$2"
   if [ -d "${dest}" ] && [ ! -L "${dest}" ]; then
-    echo "Replacing existing copied skill directory: ${dest}"
-    rm -rf "${dest}"
+    local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
+    echo "Backing up existing directory to: ${backup}"
+    mv "${dest}" "${backup}"
   fi
   ln -sfn "${src}" "${dest}"
 }
