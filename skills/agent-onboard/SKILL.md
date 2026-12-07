@@ -9,6 +9,12 @@ description: >-
 
 Wire the bundled `agent-autonomy.md` rule and populate `~/.config/agent-skills/local.md` with machine- and workspace-specific overrides so the shared repo stays 100% portable and updates cleanly via `npx skills update -g`.
 
+**What `agent-autonomy.md` enforces in every session:**
+- Execute clear next steps without permission-seeking loops; triage multi-item tasks first.
+- Verify claims in code/live configs and prove fixes locally before opening PRs or RFCs.
+- Push back on flawed premises/overengineering and run an independent reviewer subagent before major outputs.
+- Keep Slack draft-only, live infra read-only by default, work in isolated worktrees, and clean up temp keys/resources.
+
 ## 1. Locate Bundled Rule & Current State
 
 1. Check global skill install locations for the bundled `agent-autonomy.md`:
