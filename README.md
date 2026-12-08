@@ -10,47 +10,9 @@
 
 # agent-skills
 
-Portable engineering rules and workflow skills for AI coding agents (**Cursor**, **Claude Code**, and any harness that reads `SKILL.md`).
+One install that teaches Cursor and Claude Code how you work, in every repo.
 
-Instead of repeating *"don't ask me on every step"*, *"test it locally first"*, *"don't send that Slack message"*, or *"stop overengineering"* in every new chat, install this once and carry your engineering standards across every repo.
-
-## How it works
-
-```mermaid
-flowchart LR
-    Setup["1-time setup<br/>/agent-onboard"] -.->|"wires global rule<br/>+ local.md"| Rules
-
-    subgraph AlwaysOn ["Always-On Rule (~840 tok / session)"]
-        Rules["agent-autonomy.md<br/>Act don't ask · Prove locally<br/>Push back · Draft-only comms"]
-    end
-
-    subgraph Workflows ["On-Demand Workflow Skills (loaded only when needed)"]
-        RFC["rfc-lifecycle<br/>Research & RFCs"]
-        Gate["pre-pr-gate<br/>Before opening a PR"]
-        Shepherd["own-pr-shepherd<br/>Manage open/stacked PRs"]
-        QA["post-deploy-qa<br/>Live E2E checks"]
-        Comms["stakeholder-draft<br/>Slack & exec updates"]
-    end
-
-    RFC --> Gate --> Shepherd --> QA
-    Rules -.-> Workflows
-    Shepherd -.-> Comms
-```
-
-Nothing here is tied to a company, repo, or model. Machine- and team-specific settings (model names, default branch, sibling repos, tools) stay in `~/.config/agent-skills/local.md` and never get committed.
-
-## What `agent-autonomy` actually does
-
-[`agent-autonomy.md`](skills/agent-onboard/agent-autonomy.md) is the **always-on standing rule** loaded automatically in every Cursor and Claude Code session. Here is what concretely changes in your day-to-day workflow:
-
-- **No more "should I continue?" loops:** executes clear next steps automatically and stops only when done, genuinely blocked, or hitting an approval gate.
-- **No more unverified PRs or RFCs:** requires checking real code/live configs and running local end-to-end validation (with before-vs-after proof) instead of relying on mocked unit tests or guesswork.
-- **Pushes back instead of rubber-stamping:** speaks up *before* building flawed premises, weak review nits, or overengineered multi-phase designs.
-- **Built-in second pair of eyes:** dispatches a fresh independent reviewer subagent before opening PRs, publishing RFCs, or sending external audits — never trusts self-review.
-- **Safe by default around humans & production:** Slack messages are always **draft-only**, shared docs/pushback replies wait for your approval, live infra defaults to **read-only**, and temporary test keys/worktrees get cleaned up immediately.
-- **Isolated & cost-conscious:** writes code in dedicated git worktrees (never your primary checkout), caps self-review at 1 round (blockers & security only), and runs targeted tests mid-loop with the full suite only on final push.
-
-The rule plus all six skill descriptions add only **~1,300 tokens** per session (~0.6% of a 200K context window). Full skill bodies load only when triggered.
+You stop repeating the same instructions in every chat: test it locally before a PR, don't ask "should I continue?" on an obvious next step, don't send the Slack message, push back when the plan is overbuilt. The habits live here. Your model names, branch, and repos stay on your machine.
 
 ## Install
 
@@ -58,48 +20,93 @@ The rule plus all six skill descriptions add only **~1,300 tokens** per session 
 npx skills add isatanis/agent-skills -g -y
 ```
 
-You can also browse the skills on [skills.sh](https://skills.sh/isatanis/agent-skills).
-
-Then, in a Cursor or Claude Code chat, run the onboarding skill once:
+Then, once, in a Cursor or Claude Code chat:
 
 ```text
 /agent-onboard
 ```
 
-It asks up to five questions, writes `~/.config/agent-skills/local.md`, and links the global rule into every harness it finds on the machine:
+That asks a few questions and writes `~/.config/agent-skills/local.md`. It also links the always-on rule into whichever of these it finds:
 
-| Harness | Global rule | Local overrides |
+| App | Always-on rule | Your machine only |
 |---|---|---|
 | Cursor | `~/.cursor/rules/agent-autonomy.mdc` | `~/.cursor/rules/agent-autonomy-local.mdc` |
 | Claude Code | `~/.claude/rules/agent-autonomy.md` | `~/.claude/rules/agent-autonomy-local.md` |
 
-Install with `-g`. A project-scoped install would point the global rule at one repo's folder, and `agent-onboard` refuses to do that.
+Use `-g`. A project-only install would tie the global rule to one folder, and onboarding refuses that.
 
-## Update
+Browse the skills on [skills.sh](https://skills.sh/isatanis/agent-skills).
 
-```bash
-npx skills update -g
+## Two layers
+
+**1. A rule that is always on.** [`agent-autonomy.md`](skills/agent-onboard/agent-autonomy.md) is loaded in every session. It is short on purpose.
+
+**2. Skills that load only when the task matches.** Saying "open a PR" or "review Sam's PR" pulls in that skill's steps. You can also call one by name, for example `/pre-pr-gate`.
+
+```mermaid
+flowchart LR
+  Setup["/agent-onboard<br/>once per machine"] --> Rule["Every session<br/>agent-autonomy"]
+
+  Rule --> Ship
+  Rule --> Others["team-pr-review<br/>teammates' PRs"]
+  Rule --> People["stakeholder-draft<br/>Slack and release notes"]
+
+  subgraph Ship ["Your own change"]
+    direction LR
+    RFC["rfc-lifecycle"] --> PR["pre-pr-gate"] --> Open["own-pr-shepherd"] --> Live["post-deploy-qa"]
+  end
 ```
 
-The global rule is a symlink into the installed `agent-onboard` skill folder, so updating the skills updates the rule too. Your `local.md` is never touched.
+## What the always-on rule changes
+
+| Without it | With it |
+|---|---|
+| Asks permission between obvious steps | Does the next step, and stops only when blocked, unsure, or about to publish something |
+| Opens a PR because the unit tests passed | Runs the change locally and shows before vs. after |
+| Builds the plan you sketched, even if it is too big | Objects before writing code |
+| Reviews its own diff | Asks a separate reviewer before a PR, an RFC, or an external audit |
+| Posts the Slack reply | Saves a draft and waits |
+| Edits the checkout you already have open | Uses a separate worktree |
+| Re-reviews and re-runs the full suite in a loop | One review pass for blockers, full suite once at the end |
+
+Trivial one-line or docs-only edits skip the extra reviewer. Live clusters stay read-only unless you say otherwise. Temporary keys and scratch worktrees are removed when the task ends.
 
 ## Skills
 
-| Skill | Use when | What it gives you |
+### Set up
+
+| Skill | You say | It does |
 |---|---|---|
-| [`agent-onboard`](skills/agent-onboard/SKILL.md) | Setting up a new machine or project | Links `agent-autonomy` into Cursor/Claude Code and generates your `local.md` overrides in 5 questions |
-| [`pre-pr-gate`](skills/pre-pr-gate/SKILL.md) | About to open a **new** PR | Verifies scope, validates locally with before/after evidence, runs 1 independent review, strips AI comment slop from the diff, runs the full test suite, and confirms before publishing |
-| [`own-pr-shepherd`](skills/own-pr-shepherd/SKILL.md) | Managing your **already-open** or stacked PRs | Sweeps only your PRs, triages review comments critically (fixes real bugs, drafts pushback on weak nits), fixes CI/conflicts, rebases bottom-up, and prints exact merge order |
-| [`rfc-lifecycle`](skills/rfc-lifecycle/SKILL.md) | Researching a design or writing/updating an RFC | Verifies assumptions in code & sibling repos, runs local evals first, gets an independent audit, checks RFC numbering, and holds replies to reviewers until you approve |
-| [`stakeholder-draft`](skills/stakeholder-draft/SKILL.md) | Replying in Slack, writing release notes, or messaging PMs/execs | Fact-checks against code/config, matches tone and length to the reader, and **always saves as a draft** |
-| [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | Verifying a deploy or release | Tests end-to-end like a real consumer, keeps temporary dev/staging tokens out of model context, logs every finding to `~/.config/agent-skills/qa/` before fixing, and cleans up/revokes keys |
-| [`team-pr-review`](skills/team-pr-review/SKILL.md) | Reviewing a teammate's PR, or checking whether review fixes landed | Reviews against the PR description, proves every finding with a repro, re-checks fixes, and approves only when they hold. Watched repos live in your local config, filled in on first run |
+| [`agent-onboard`](skills/agent-onboard/SKILL.md) | "set this machine up" | Writes `local.md`, links the rule, and if `team-pr-review` is installed, asks which repos to watch |
 
-Skills trigger automatically from their descriptions. You can also call them directly by name, for example `/pre-pr-gate`.
+### Ship your own work
 
-## Local overrides
+| Skill | You say | It does |
+|---|---|---|
+| [`rfc-lifecycle`](skills/rfc-lifecycle/SKILL.md) | "write an RFC" | Checks the code first, measures locally, gets an independent review, and waits before publishing or answering comments |
+| [`pre-pr-gate`](skills/pre-pr-gate/SKILL.md) | "open a PR" | Checks the branch, validates locally, runs one review, cleans the diff, runs tests, then confirms before publishing |
+| [`own-pr-shepherd`](skills/own-pr-shepherd/SKILL.md) | "address the review" | Only your already-open PRs: fixes real comments, pushes back on weak ones, rebases a stack, prints the merge order |
+| [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | "check the deploy" | Walks the real user path, keeps test tokens out of the chat, writes findings to disk, then deletes the test keys |
 
-`~/.config/agent-skills/local.md` holds what differs per machine or project. `agent-onboard` generates it; you can also edit it by hand:
+### Other people
+
+| Skill | You say | It does |
+|---|---|---|
+| [`team-pr-review`](skills/team-pr-review/SKILL.md) | "review their PR" | Reviews teammates against the PR description, comments only with a repro, re-checks fixes, and approves when they hold |
+| [`stakeholder-draft`](skills/stakeholder-draft/SKILL.md) | "reply in Slack" | Checks the claim in code, matches the reader, and saves a draft. It does not send |
+
+`pre-pr-gate` is for a PR that does not exist yet. `own-pr-shepherd` is for yours that are already open. `team-pr-review` is for someone else's.
+
+## What stays on your machine
+
+The git repo has no company names, repo names, or model slugs. Onboarding writes two local files, and neither is committed:
+
+| File | Holds |
+|---|---|
+| `~/.config/agent-skills/local.md` | Models, default branch, sibling repos, docs/issue/chat tools, language |
+| `~/.config/team-pr-review/config.json` | Which repos to review, where they are cloned, how to test them, which CI jobs matter |
+
+`local.md` looks like this:
 
 ```markdown
 ---
@@ -113,10 +120,9 @@ alwaysApply: true
 - Code writing / fixing: `<model>`
 - High-risk review: `<model>`
 - Routine review / lightweight: `<model>`
-- Disallowed unless explicitly requested: `<models>`
 
 ## Workspace Git & Worktrees
-- Default integration branch: `<branch>` (exceptions: `<list>`)
+- Default integration branch: `<branch>`
 
 ## Sibling & Infra Repos
 - `<repo>`: `<role>`
@@ -125,9 +131,15 @@ alwaysApply: true
 - Docs/RFCs: `<tool>` | Issues: `<tool>` | Chat: `<tool> (draft-only)`
 ```
 
-## Developing locally
+## Update
 
-If you clone the repo to edit the skills, run the installer instead of `npx skills add`:
+```bash
+npx skills update -g
+```
+
+The always-on rule is a symlink into the installed `agent-onboard` skill, so this updates the rule too. `local.md` and the PR-review config are left alone.
+
+## Edit the skills yourself
 
 ```bash
 git clone https://github.com/isatanis/agent-skills.git
@@ -135,25 +147,20 @@ cd agent-skills
 ./install.sh
 ```
 
-`install.sh` symlinks every skill into `~/.agents/skills/` (and `~/.claude/skills/` if Claude Code is installed), links the global rule into Cursor and Claude Code, and links `local.md` if it exists. Edits in the clone take effect right away. If an existing non-symlink skill folder is in the way, the installer backs it up to `<name>.bak.<timestamp>` before creating the symlink.
-
-## Repository layout
+`install.sh` symlinks this clone into `~/.agents/skills/` (and `~/.claude/skills/` when Claude Code is installed), so a save is live. If a copied skill folder is already there, it is moved to `<name>.bak.<timestamp>` first.
 
 ```text
 agent-skills/
-├── install.sh                      # local-dev installer (symlinks)
+├── install.sh
 ├── assets/banner.jpg
 └── skills/
     ├── agent-onboard/
     │   ├── SKILL.md
-    │   └── agent-autonomy.md       # the always-on rule
-    ├── own-pr-shepherd/SKILL.md
-    ├── post-deploy-qa/SKILL.md
-    ├── pre-pr-gate/SKILL.md
-    ├── rfc-lifecycle/SKILL.md
-    ├── stakeholder-draft/SKILL.md
-    └── team-pr-review/
-        ├── SKILL.md
-        ├── references/          # worker, posting, config schema
-        └── scripts/             # sweep, delta check, onboard
+    │   └── agent-autonomy.md    # the always-on rule
+    ├── pre-pr-gate/
+    ├── own-pr-shepherd/
+    ├── rfc-lifecycle/
+    ├── post-deploy-qa/
+    ├── stakeholder-draft/
+    └── team-pr-review/          # skill, references, and scripts
 ```
