@@ -23,7 +23,7 @@ Portable standing rules for every repo. Machine/workspace overrides live in `~/.
 
 ## 3. Workflow Gates
 
-- **Before opening a new PR:** run `pre-pr-gate` (local validation, 1 bounded independent review, diff-scoped comment cleanup, final test run). Keep unrelated concerns and environments in separate PRs; no standalone PRs for ephemeral plan docs; feature-flag unshipped behavior when needed.
+- **Before opening a new PR:** run `pre-pr-gate` (local validation, 1 bounded independent review, diff-only comment cleanup, final test run). Comment cleanup stays inside that gate: delete narrating comments on the branch diff, keep constraint comments, and do not add a separate skill for it. Keep unrelated concerns and environments in separate PRs; no standalone PRs for ephemeral plan docs; feature-flag unshipped behavior when needed.
 - **Close loops:** reply explicitly on every addressed PR/RFC thread and update RFC/issue statuses when work ships.
 
 ## 4. Communication & External Writes

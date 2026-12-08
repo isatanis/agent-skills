@@ -84,7 +84,7 @@ Trivial one-line or docs-only edits skip the extra reviewer. Live clusters stay 
 | Skill | You say | It does |
 |---|---|---|
 | [`rfc-lifecycle`](skills/rfc-lifecycle/SKILL.md) | "write an RFC" | Checks the code first, measures locally, gets an independent review, and waits before publishing or answering comments |
-| [`pre-pr-gate`](skills/pre-pr-gate/SKILL.md) | "open a PR" | Checks the branch, validates locally, runs one review, cleans the diff, runs tests, then confirms before publishing |
+| [`pre-pr-gate`](skills/pre-pr-gate/SKILL.md) | "open a PR" | Checks the branch, validates locally, runs one review, strips narrating comments from the diff, runs tests, then confirms before publishing |
 | [`own-pr-shepherd`](skills/own-pr-shepherd/SKILL.md) | "address the review" | Only your already-open PRs: fixes real comments, pushes back on weak ones, rebases a stack, prints the merge order |
 | [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | "check the deploy" | Walks the real user path, keeps test tokens out of the chat, writes findings to disk, then deletes the test keys |
 

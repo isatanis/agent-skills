@@ -44,16 +44,34 @@ Review only `git diff <base>...HEAD` against the goal/spec. Separate **blockers 
 
 Done when: all blocker/security findings are resolved or justified.
 
-## 4. Diff-Scoped Slop & Coupled-Repo Check
+## 4. Diff-Only Comment Cleanup
 
-Inspect only lines added/modified in `git diff <base>...HEAD`:
-- Strip narrating AI comments, redundant docstrings, dead imports, and leftover debug prints.
-- Check public API/schema **breaking-change impact** and whether unshipped behavior needs a **feature flag**.
-- Check whether sibling repos or deployment/env manifests (dev, test, prod) need a coupled PR.
+Look only at lines added or changed in `git diff <base>...HEAD`, including uncommitted edits on this branch. Do not open a separate comment-cleanup skill, and do not edit a file the diff does not touch.
 
-Done when: diff is slop-free and any coupled infra/sibling PR need is flagged.
+Delete:
 
-## 5. Final Verification & Open PR
+- comments that narrate what the next line does
+- docstrings that only restate the function signature
+- leftover debug prints and commented-out code
+
+Keep a comment when it states a constraint the code cannot show (do not remove, a bug id, a protocol quirk, or why a safer-looking change is wrong). Write down why it stayed.
+
+Do not delete or rewrite application logic in this step, and do not sweep the rest of the repo.
+
+Show two short lists before continuing: **removed** (`file:line` and the comment) and **kept** (`file:line` and why).
+
+Done when: the branch diff has no narrating comments, every kept comment has a reason, and no file outside the diff changed.
+
+## 5. Coupled-Repo Check
+
+Still on `git diff <base>...HEAD` only:
+
+- Check public API or schema breaking changes, and whether unshipped behavior needs a feature flag.
+- Check whether sibling repos or deployment manifests (dev, test, prod) need a coupled PR.
+
+Done when: any coupled infra or sibling PR is flagged.
+
+## 6. Final Verification & Open PR
 
 - Run linter/formatter and the **full relevant test suite** once on the final commit (targeted tests mid-loop, full suite only here).
 - Draft the PR in **English** (concise summary, behavioral delta, before/after validation evidence, flag/breaking-change notes, linked issue/RFC).

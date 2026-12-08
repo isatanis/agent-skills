@@ -37,6 +37,7 @@ Done when: every unresolved thread has a concrete fix or an approved pushback re
 ## 3. Fix, Rebase Stack & Verify CI
 
 - Apply fixes in the PR's dedicated worktree (targeted tests mid-loop, full relevant suite on final push; re-run local validation if a fix changes runtime behavior).
+- If a fix adds or changes comments, run the `pre-pr-gate` diff-only comment cleanup on those lines. Skip it when the fix does not touch comments. List what you removed and what you kept.
 - After an upstream PR merges, rebase downstream PRs cleanly in **bottom-up** order. If the upstream PR was **squash-merged**, use `git rebase --onto <base> <old-upstream-tip>` instead of a plain rebase so squashed commits are not replayed.
 - Reply explicitly on every addressed thread: routine factual replies (e.g. `Fixed in <sha>`) may be posted after pushing the fix; pushback replies require approval from §2.
 - Check `gh pr checks` across every PR in the stack.
