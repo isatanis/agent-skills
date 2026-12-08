@@ -4,13 +4,13 @@
 
 <p align="center">
   <a href="https://skills.sh/isatanis/agent-skills"><img alt="skills.sh" src="https://skills.sh/b/isatanis/agent-skills?style=for-the-badge" height="28"></a>
-  <img alt="Works with Cursor" src="https://img.shields.io/badge/Cursor-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
+  <img alt="Works with Cursor (Grok Build)" src="https://img.shields.io/badge/Cursor%20(Grok%20Build)-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
   <img alt="Works with Claude Code" src="https://img.shields.io/badge/Claude%20Code-supported-0a0a0a.svg?style=for-the-badge&labelColor=000000" height="28">
 </p>
 
 # agent-skills
 
-One install that teaches Cursor and Claude Code how you work, in every repo.
+One install that teaches Cursor (Grok Build) and Claude Code how you work, in every repo.
 
 You stop repeating the same instructions in every chat: test it locally before a PR, don't ask "should I continue?" on an obvious next step, don't send the Slack message, push back when the plan is overbuilt. The habits live here. Your model names, branch, and repos stay on your machine.
 
@@ -20,7 +20,7 @@ You stop repeating the same instructions in every chat: test it locally before a
 npx skills add isatanis/agent-skills -g -y
 ```
 
-Then, once, in a Cursor or Claude Code chat:
+Then, once, in a Cursor (Grok Build) or Claude Code chat:
 
 ```text
 /agent-onboard
@@ -30,7 +30,7 @@ That asks a few questions and writes `~/.config/agent-skills/local.md`. It also 
 
 | App | Always-on rule | Your machine only |
 |---|---|---|
-| Cursor | `~/.cursor/rules/agent-autonomy.mdc` | `~/.cursor/rules/agent-autonomy-local.mdc` |
+| Cursor (Grok Build) | `~/.cursor/rules/agent-autonomy.mdc` | `~/.cursor/rules/agent-autonomy-local.mdc` |
 | Claude Code | `~/.claude/rules/agent-autonomy.md` | `~/.claude/rules/agent-autonomy-local.md` |
 
 Use `-g`. A project-only install would tie the global rule to one folder, and onboarding refuses that.
