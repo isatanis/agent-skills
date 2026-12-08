@@ -93,6 +93,7 @@ The global rule is a symlink into the installed `agent-onboard` skill folder, so
 | [`rfc-lifecycle`](skills/rfc-lifecycle/SKILL.md) | Researching a design or writing/updating an RFC | Verifies assumptions in code & sibling repos, runs local evals first, gets an independent audit, checks RFC numbering, and holds replies to reviewers until you approve |
 | [`stakeholder-draft`](skills/stakeholder-draft/SKILL.md) | Replying in Slack, writing release notes, or messaging PMs/execs | Fact-checks against code/config, matches tone and length to the reader, and **always saves as a draft** |
 | [`post-deploy-qa`](skills/post-deploy-qa/SKILL.md) | Verifying a deploy or release | Tests end-to-end like a real consumer, keeps temporary dev/staging tokens out of model context, logs every finding to `~/.config/agent-skills/qa/` before fixing, and cleans up/revokes keys |
+| [`team-pr-review`](skills/team-pr-review/SKILL.md) | Reviewing a teammate's PR, or checking whether review fixes landed | Reviews against the PR description, proves every finding with a repro, re-checks fixes, and approves only when they hold. Watched repos live in your local config, filled in on first run |
 
 Skills trigger automatically from their descriptions. You can also call them directly by name, for example `/pre-pr-gate`.
 
@@ -150,5 +151,9 @@ agent-skills/
     ├── post-deploy-qa/SKILL.md
     ├── pre-pr-gate/SKILL.md
     ├── rfc-lifecycle/SKILL.md
-    └── stakeholder-draft/SKILL.md
+    ├── stakeholder-draft/SKILL.md
+    └── team-pr-review/
+        ├── SKILL.md
+        ├── references/          # worker, posting, config schema
+        └── scripts/             # sweep, delta check, onboard
 ```

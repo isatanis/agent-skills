@@ -1,0 +1,30 @@
+{
+  "github_login": "octocat",
+  "scratch_root": "/home/octocat/.cache/team-pr-review",
+  "settle_minutes": 15,
+  "schedule": "7,37 9-17 * * 1-5",
+  "artifact_language": "English",
+  "ignore_authors": ["dependabot", "dependabot[bot]", "github-actions[bot]"],
+  "models": {
+    "high_risk": "<high-risk review model>",
+    "routine": "<routine review model>"
+  },
+  "db": {
+    "container": "pr-review-pg",
+    "port": 5441,
+    "image": "postgres:17"
+  },
+  "repos": [
+    {
+      "slug": "acme/web",
+      "clone": "/home/octocat/src/web",
+      "default_base": "main",
+      "package_dir": "",
+      "test_cmd": "npm test",
+      "needs_db": false,
+      "ci_jobs": [{"name": "test", "when_paths": []}],
+      "notes": ""
+    }
+  ],
+  "onboarded": false
+}

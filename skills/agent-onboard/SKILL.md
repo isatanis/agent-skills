@@ -91,6 +91,12 @@ fi
 
 Done when: `~/.config/agent-skills/local.md` is written and all created symlinks resolve (`test -e`).
 
+## 4. Team PR review (only if that skill is installed)
+
+If `team-pr-review` is installed and `~/.config/team-pr-review/config.json` is missing or `onboarded` is not true, ask which GitHub repos to watch (`owner/name`, comma-separated) and run that skill's `scripts/onboard.py`. Per-repo test commands, CI jobs, and clone paths belong in that config, not in `local.md`. Copy `models.high_risk` and `models.routine` from the local overrides you just wrote.
+
+Done when: team-pr-review config is onboarded, or the skill is not installed.
+
 ## STOP
 
 Show a 5-line summary of the wired harness paths and saved overrides, and confirm the shared `agent-skills` repo was not modified.
