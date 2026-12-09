@@ -31,7 +31,7 @@ Done when: a global `RULE_SRC` path, existing overrides (if any), and detected r
 
 Ask at most 5 concise questions in one pass (native structured question UI when available, with pre-filled defaults):
 
-1. **Subagent model routing:** code-writing, high-risk review, routine/lightweight tasks, and any disallowed models.
+1. **Subagent model routing:** code-writing, local E2E validation, high-risk review, routine/lightweight tasks, and any disallowed models.
 2. **Git & worktrees:** default integration branch (`dev`/`main` + per-repo exceptions) and worktree policy.
 3. **Sibling & deployment repos:** local repos to cross-check for contracts, schemas, or env flags.
 4. **External tools:** docs/RFC home, issue tracker, chat tool (confirm draft-only).
@@ -53,6 +53,7 @@ alwaysApply: true
 
 ## Subagent Models
 - Code writing / fixing: `<model>`
+- Local E2E validation: `<model>` (fallback: `<model>`)
 - High-risk review: `<model>`
 - Routine review / lightweight: `<model>`
 - Disallowed unless explicitly requested: `<models>`

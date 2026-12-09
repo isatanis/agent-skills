@@ -22,16 +22,18 @@ Inspect `git log --oneline <base>..HEAD` and `git diff --stat <base>...HEAD`. Co
 
 Done when: repo, branch, base branch, and diff scope are confirmed clean.
 
-## 2. Run the changed path
+## 2. Run the changed path (Validation Subagent)
 
 A unit test, a passing suite, and a sentence about what the code would return do not pass this step. Step 6 does not replace it.
 
+Dispatch **one fresh validation subagent** using a **low-cost, capable model** (use `Local E2E validation` from `~/.config/agent-skills/local.md` if set; otherwise pick a fast, capable model available in this harness, passing `model` explicitly):
 - Call the behavior a real caller would hit: the endpoint, command, job, or screen this diff changes.
 - Use real or scratch data. A mocked unit test is not that call.
-- Write down the request and the response you actually got, before and after. Add one neighbor case.
-- Skip only when the diff is docs, comments, or static config, and name the files that make it so.
+- Return the exact request/command and the response actually observed after the change, plus one neighbor case (include a before-baseline if already captured or observable without mutating the worktree).
+- Shut down the subagent when done.
+- Skip only when the diff is strictly docs, comments, or static config, and name the files that make it so.
 
-Done when: the request and the returned response are written down. If you did not run the path, stop. Do not open the PR.
+Done when: the validation subagent returns the recorded request and response with zero regressions. If the path was not run, stop — do not open the PR.
 
 ## 3. Bounded Independent Self-Review (1 Round)
 

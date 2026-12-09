@@ -26,7 +26,7 @@ DEFAULT_BRANCH_DEPTH = 400
 
 
 def run(*cmd: str, cwd: str | None = None, ok: tuple[int, ...] = (0,), stdin: str | None = None) -> subprocess.CompletedProcess:
-    done = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, input=stdin)
+    done = subprocess.run(cmd, cwd=cwd, text=True, errors="replace", capture_output=True, input=stdin)
     if done.returncode not in ok:
         sys.exit(f"{' '.join(cmd[:4])} failed: {done.stderr.strip()}")
     return done
@@ -51,9 +51,16 @@ def repo_entry(config: dict, slug: str) -> dict:
 
 
 def my_review_shas(repo: str, number: int, me: str, approved_only: bool) -> list[str]:
-    reviews = gh_json("api", "--paginate", f"repos/{repo}/pulls/{number}/reviews",
-                      "--jq", f'[.[] | select(.user.login=="{me}") | {{state, commit_id, submitted_at}}]')
-    reviews = [r for r in (reviews or []) if r["commit_id"]]
+    pages = gh_json("api", "--paginate", "--slurp", f"repos/{repo}/pulls/{number}/reviews") or []
+    reviews = [
+        r
+        for page in pages
+        for r in (page if isinstance(page, list) else [])
+        if (r.get("user") or {}).get("login") == me
+        and r.get("commit_id")
+        and r.get("submitted_at")
+        and r.get("state") != "PENDING"
+    ]
     if approved_only:
         reviews = [r for r in reviews if r["state"] == "APPROVED"]
     reviews.sort(key=lambda r: r["submitted_at"])
@@ -141,6 +148,7 @@ def main() -> None:
 
     now = commits(clone, [f"origin/{base}..{head}"], merges=False)
     now_ids = patch_ids(clone, now)
+    now_pid_set = set(now_ids.values())
     new, cherry_picks = [], []
     for sha in now:
         pid = now_ids.get(sha)
@@ -151,6 +159,14 @@ def main() -> None:
         else:
             new.append(subject_and_files(clone, sha))
 
+    prev_commits = commits(clone, [f"origin/{base}..{reviewed[-1]}"], merges=False)
+    prev_ids = patch_ids(clone, prev_commits)
+    dropped = []
+    for sha in prev_commits:
+        pid = prev_ids.get(sha)
+        if pid is not None and pid not in now_pid_set and pid not in on_default:
+            dropped.append(subject_and_files(clone, sha))
+
     merges = commits(clone, [f"origin/{base}..{head}", "--not", *known_heads], merges=True)
     bad_merges = []
     for sha in merges:
@@ -158,17 +174,19 @@ def main() -> None:
         if state != "clean":
             bad_merges.append({"sha": sha[:8], "state": state})
 
-    verdict = "new_code" if new or bad_merges else "no_new_code"
-    result.update(verdict=verdict, new_commits=new, unreproduced_merges=bad_merges,
+    verdict = "new_code" if new or dropped or bad_merges else "no_new_code"
+    result.update(verdict=verdict, new_commits=new, dropped_commits=dropped, unreproduced_merges=bad_merges,
                   default_branch_cherry_picks=cherry_picks, clean_merges=len(merges) - len(bad_merges))
     if args.json:
         print(json.dumps(result, indent=1))
     else:
         print(f"{args.repo.split('/')[1]}#{args.pr} {result['reviewed']}..{result['head']}: {verdict}")
         for commit in new:
-            print(f"  new   {commit['sha']} {commit['subject']} ({len(commit['files'])} files)")
+            print(f"  new     {commit['sha']} {commit['subject']} ({len(commit['files'])} files)")
+        for commit in dropped:
+            print(f"  dropped {commit['sha']} {commit['subject']} ({len(commit['files'])} files)")
         for merge in bad_merges:
-            print(f"  merge {merge['sha']} {merge['state']}")
+            print(f"  merge   {merge['sha']} {merge['state']}")
 
 
 if __name__ == "__main__":

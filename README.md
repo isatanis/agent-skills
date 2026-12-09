@@ -118,6 +118,7 @@ alwaysApply: true
 
 ## Subagent Models
 - Code writing / fixing: `<model>`
+- Local E2E validation: `<model>` (fallback: `<model>`)
 - High-risk review: `<model>`
 - Routine review / lightweight: `<model>`
 
@@ -147,7 +148,7 @@ cd agent-skills
 ./install.sh
 ```
 
-`install.sh` symlinks this clone into `~/.agents/skills/` (and `~/.claude/skills/` when Claude Code is installed), so a save is live. If a copied skill folder is already there, it is moved to `<name>.bak.<timestamp>` first.
+`install.sh` symlinks this clone into `~/.agents/skills/` (and `~/.claude/skills/` when Claude Code is installed), so a save is live. If a copied skill folder is already there, it is backed up under `~/.config/agent-skills/backups/<timestamp>/` first (outside the skill discovery folders).
 
 ```text
 agent-skills/

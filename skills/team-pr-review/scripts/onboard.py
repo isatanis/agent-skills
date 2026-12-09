@@ -35,8 +35,23 @@ def github_login() -> str | None:
     return run("gh", "api", "user", "--jq", ".login") or None
 
 
+def remote_slug(url: str) -> str | None:
+    url = url.strip().removesuffix(".git")
+    if not url:
+        return None
+    if "://" in url:
+        path = url.split("://", 1)[1].split("/", 1)[-1]
+    elif ":" in url:
+        path = url.split(":", 1)[1]
+    else:
+        return None
+    parts = [p for p in path.strip("/").split("/") if p]
+    return f"{parts[-2]}/{parts[-1]}".lower() if len(parts) >= 2 else None
+
+
 def find_clone(slug: str) -> str | None:
     name = slug.split("/")[-1]
+    target = slug.lower()
     home = Path.home()
     for root in SEARCH_ROOTS:
         base = home / root
@@ -45,7 +60,7 @@ def find_clone(slug: str) -> str | None:
         for candidate in [base / name, *base.glob("*")]:
             if not (candidate / ".git").exists():
                 continue
-            if slug in run("git", "-C", str(candidate), "remote", "get-url", "origin"):
+            if remote_slug(run("git", "-C", str(candidate), "remote", "get-url", "origin")) == target:
                 return str(candidate)
     return None
 
@@ -63,7 +78,7 @@ def port_free(port: int) -> bool:
 
 
 def free_port(start: int) -> int:
-    return next(port for port in range(start, start + 50) if port_free(port))
+    return next((port for port in range(start, start + 50) if port_free(port)), start)
 
 
 def blank_repo(slug: str, clone: str | None) -> dict:
@@ -87,11 +102,17 @@ def models_from_local_md() -> dict:
     if not LOCAL_MD.exists():
         return found
     for line in LOCAL_MD.read_text().splitlines():
-        lower = line.lower()
-        if "high-risk" in lower or "high risk" in lower:
-            found["high_risk"] = line.split(":", 1)[-1].strip().strip("`") or None
-        elif "routine" in lower or "lightweight" in lower:
-            found["routine"] = line.split(":", 1)[-1].strip().strip("`") or None
+        if ":" not in line:
+            continue
+        label, raw_value = line.split(":", 1)
+        lower = label.lower()
+        value = raw_value.strip().strip("`") or None
+        if not value:
+            continue
+        if found["high_risk"] is None and ("high-risk" in lower or "high risk" in lower):
+            found["high_risk"] = value
+        elif found["routine"] is None and ("routine" in lower or "lightweight" in lower):
+            found["routine"] = value
     return found
 
 
@@ -149,7 +170,8 @@ def detect(previous: dict) -> dict:
     cfg.setdefault("artifact_language", "English")
     models = dict(cfg.get("models") or {})
     for key, value in models_from_local_md().items():
-        models.setdefault(key, value)
+        if value and not models.get(key):
+            models[key] = value
     cfg["models"] = models
     cfg.setdefault("onboarded", False)
     return cfg
@@ -201,7 +223,7 @@ def set_values(cfg: dict, pairs: list[str]) -> dict:
             cfg["repos"] = [by_slug.get(slug) or blank_repo(slug, None) for slug in wanted]
             continue
         if key.startswith("repo:"):
-            slug, _, field = key[len("repo:"):].partition(".")
+            slug, _, field = key[len("repo:"):].rpartition(".")
             entries = cfg.setdefault("repos", [])
             entry = next((item for item in entries if item.get("slug") == slug), None)
             if entry is None:
@@ -226,7 +248,7 @@ def main() -> None:
     if args.check and not args.set:
         cfg = upgrade(previous) if previous else {}
     else:
-        cfg = set_values(detect(previous), args.set)
+        cfg = detect(set_values(upgrade(previous), args.set))
         CONFIG.parent.mkdir(parents=True, exist_ok=True)
         Path(cfg["scratch_root"]).mkdir(parents=True, exist_ok=True)
         CONFIG.write_text(json.dumps(cfg, indent=1) + "\n")

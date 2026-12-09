@@ -9,8 +9,11 @@ RULE_SRC="${HOME}/.agents/skills/agent-onboard/agent-autonomy.md"
 link_skill() {
   local src="$1"
   local dest="$2"
+  local scope="$3"
   if [ -d "${dest}" ] && [ ! -L "${dest}" ]; then
-    local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
+    local backup_dir="${CONFIG_DIR}/backups/$(date +%Y%m%d%H%M%S)"
+    local backup="${backup_dir}/${scope}-$(basename "${dest}")"
+    mkdir -p "${backup_dir}"
     echo "Backing up existing directory to: ${backup}"
     mv "${dest}" "${backup}"
   fi
@@ -24,10 +27,10 @@ installed_skills=()
 for skill_dir in "${REPO_DIR}/skills"/*; do
   [ -d "${skill_dir}" ] || continue
   skill_name="$(basename "${skill_dir}")"
-  link_skill "${skill_dir}" "${HOME}/.agents/skills/${skill_name}"
+  link_skill "${skill_dir}" "${HOME}/.agents/skills/${skill_name}" "agents"
   if [ -d "${HOME}/.claude" ]; then
     mkdir -p "${HOME}/.claude/skills"
-    link_skill "${skill_dir}" "${HOME}/.claude/skills/${skill_name}"
+    link_skill "${skill_dir}" "${HOME}/.claude/skills/${skill_name}" "claude"
   fi
   installed_skills+=("${skill_name}")
 done

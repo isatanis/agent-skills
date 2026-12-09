@@ -57,7 +57,7 @@ Group stacked PRs (one PR's base is another open PR's head) into one stack job, 
 
 **Let a pushing author settle.** Skip any `new` or `updated` PR whose `minutes_since_push` is under `<config.settle_minutes>` (default 15). For a stack, skip the whole stack when any PR in it is under that limit. In one-off mode, when the user names the PR, review it anyway.
 
-**Delta pre-check before any re-check worker.** Run it on every `updated` PR with no author replies, and on every `approved` PR whose head moved since the approval:
+**Delta pre-check before any re-check worker.** Run it on every `updated` PR with no author replies, and on every `approved` PR whose `head_sha` differs from `verified_heads` (or is not yet recorded in `verified_heads`):
 
 ```bash
 python3 <skill-dir>/scripts/delta_check.py --repo <owner/repo> --pr <n> [--approved-prs <merged-in PRs>]

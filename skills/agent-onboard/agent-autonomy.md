@@ -17,7 +17,7 @@ Portable standing rules for every repo. Machine/workspace overrides live in `~/.
 ## 2. Evidence, Validation & Design
 
 - **Verify directly:** check code, live configs, sibling repos, and existing doc/RFC IDs before asserting facts.
-- **Prove locally:** before opening a PR or publishing an RFC, run the changed path yourself and record the request and the response you got. A passing test suite, or a guess at what it would return, is not that proof.
+- **Prove locally:** before opening a PR or publishing an RFC, have the changed path actually executed (via `pre-pr-gate`'s validation subagent) and record the request and observed response. A passing test suite, or a guess at what it would return, is not that proof.
 - **Push back & stay simple:** voice objections *before* implementing flawed premises, weak review comments, or overengineered phases; avoid one-off sample hacks and design generically.
 - **Independent review:** before opening a PR, publishing an RFC, or sending an external audit, run a fresh independent reviewer subagent (never rely on self-review; trivial 1-line/docs-only fixes exempt).
 

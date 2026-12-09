@@ -27,7 +27,7 @@ Anchor lines must sit in the diff on the head SHA. Find them with `git show orig
 
 ## Inline comment shape
 
-```
+````
 **<One-sentence claim, bolded.>** <Why it matters: 1–3 sentences tied to the
 spec or to runtime behaviour.>
 
@@ -37,7 +37,7 @@ Repro (<where you ran it>):
 # <observed result>, expected <x>
 ```
 <Suggested fix in one or two sentences, offered, not dictated.>
-```
+````
 
 Inline comments are for findings only (see `pr-worker.md` step 4). Non-blocking notes go in the review body, and dropped items are never posted.
 

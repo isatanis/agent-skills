@@ -67,17 +67,18 @@ def minutes_since_push(pr: dict) -> int | None:
 
 
 def bucket(pr: dict, me: str, repo: str) -> dict:
-    mine = [r for r in pr.get("latestReviews", []) if r["author"]["login"] == me]
+    mine = [r for r in pr.get("latestReviews", []) if (r.get("author") or {}).get("login") == me]
     last = max(mine, key=lambda r: r["submittedAt"]) if mine else None
     requested = any(
         (r.get("login") == me) or (r.get("__typename") == "Team")
         for r in pr.get("reviewRequests", [])
     )
+    author = (pr.get("author") or {}).get("login") or "ghost"
     info = {
         "repo": repo,
         "number": pr["number"],
         "title": pr["title"],
-        "author": pr["author"]["login"],
+        "author": author,
         "base": pr["baseRefName"],
         "head": pr["headRefName"],
         "head_sha": pr["headRefOid"],
@@ -92,7 +93,7 @@ def bucket(pr: dict, me: str, repo: str) -> dict:
         c for c in pr.get("commits", [])
         if c["committedDate"] > since and not c["messageHeadline"].startswith("Merge ")
     ]
-    replies = replies_after(repo, pr["number"], pr["author"]["login"], since)
+    replies = replies_after(repo, pr["number"], author, since)
     info.update(my_last_review=last["state"], my_last_review_at=since,
                 new_commits=len(new_commits), author_replies=replies)
     if last["state"] == "APPROVED" and not new_commits:
@@ -119,7 +120,7 @@ def main() -> None:
     for repo in filter(None, args.repos.split(",")):
         prs = json.loads(gh("pr", "list", "-R", repo, "--state", "open", "--limit", "40", "--json", FIELDS))
         for pr in prs:
-            author = pr["author"]["login"]
+            author = (pr.get("author") or {}).get("login") or "ghost"
             if pr["isDraft"] or author == me or author in ignored:
                 continue
             if cutoff and pr["updatedAt"] < cutoff:
