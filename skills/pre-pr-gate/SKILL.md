@@ -1,8 +1,8 @@
 ---
 name: pre-pr-gate
 description: >-
-  Use before opening a new PR or finalizing a branch (not for already-open PRs;
-  use own-pr-shepherd). Runs local validation, 1 review, diff cleanup, tests.
+  Use before opening a new PR (not an open one; use own-pr-shepherd). Run the
+  changed path and record the response, then review, clean comments, and test.
 ---
 
 # Pre-PR Gate
@@ -22,14 +22,16 @@ Inspect `git log --oneline <base>..HEAD` and `git diff --stat <base>...HEAD`. Co
 
 Done when: repo, branch, base branch, and diff scope are confirmed clean.
 
-## 2. Local Real-World Validation
+## 2. Run the changed path
 
-Unit tests alone do not pass this gate for behavior changes.
-- Run the changed flow locally against real data, local endpoints, or a scratch environment.
-- Capture concrete **before vs. after** evidence (response, latency, counts, or UI behavior) and check at least one neighbor case for regressions.
-- Skip only for strictly docs-only, comment-only, or pure static config diffs (state why).
+A unit test, a passing suite, and a sentence about what the code would return do not pass this step. Step 6 does not replace it.
 
-Done when: real local validation evidence is observed and zero regressions are confirmed.
+- Call the behavior a real caller would hit: the endpoint, command, job, or screen this diff changes.
+- Use real or scratch data. A mocked unit test is not that call.
+- Write down the request and the response you actually got, before and after. Add one neighbor case.
+- Skip only when the diff is docs, comments, or static config, and name the files that make it so.
+
+Done when: the request and the returned response are written down. If you did not run the path, stop. Do not open the PR.
 
 ## 3. Bounded Independent Self-Review (1 Round)
 
@@ -73,7 +75,7 @@ Done when: any coupled infra or sibling PR is flagged.
 
 ## 6. Final Verification & Open PR
 
-- Run linter/formatter and the **full relevant test suite** once on the final commit (targeted tests mid-loop, full suite only here).
+- Run linter/formatter and the **full relevant test suite** once on the final commit (targeted tests mid-loop, full suite only here). The suite is the regression check. It does not replace step 2.
 - Draft the PR in **English** (concise summary, behavioral delta, before/after validation evidence, flag/breaking-change notes, linked issue/RFC).
 - **Confirm PR title, base branch, and summary with the user before publishing** (skip confirmation only if the user explicitly asked to open the PR in this turn).
 
