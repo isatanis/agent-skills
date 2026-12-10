@@ -1,8 +1,8 @@
 ---
 name: team-pr-review
 description: >-
-  Use when reviewing a teammate's PR, checking if fixes landed, or running
-  reviews all day. Proves each finding before commenting. Not for your own PRs.
+  Start the PR review agent, review teammates' PRs, or check if review fixes
+  landed. Proves each finding before commenting. Not for your own PRs.
 ---
 
 # Team PR review
