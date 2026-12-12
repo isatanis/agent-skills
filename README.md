@@ -49,7 +49,7 @@ flowchart LR
 
   Rule --> Ship
   Rule --> Others["team-pr-review<br/>teammates' PRs"]
-  Rule --> People["stakeholder-draft<br/>Slack and release notes"]
+  Rule --> People["stakeholder-draft · weekly-update<br/>Slack, release notes, weekly Notion"]
 
   subgraph Ship ["Your own change"]
     direction LR
@@ -94,17 +94,19 @@ Trivial one-line or docs-only edits skip the extra reviewer. Live clusters stay 
 |---|---|---|
 | [`team-pr-review`](skills/team-pr-review/SKILL.md) | "review their PR" | Reviews teammates against the PR description, comments only with a repro, re-checks fixes, and approves when they hold |
 | [`stakeholder-draft`](skills/stakeholder-draft/SKILL.md) | "reply in Slack" | Checks the claim in code, matches the reader, and saves a draft. It does not send |
+| [`weekly-update`](skills/weekly-update/SKILL.md) | `/weekly-update` | Turns a week of GitHub PRs, reviews, and optional Notion RFCs into your outcome-focused section on the team's weekly Notion page (draft first, waits before writing) |
 
 `pre-pr-gate` is for a PR that does not exist yet. `own-pr-shepherd` is for yours that are already open. `team-pr-review` is for someone else's.
 
 ## What stays on your machine
 
-The git repo has no company names, repo names, or model slugs. Onboarding writes two local files, and neither is committed:
+The git repo has no company names, repo names, or model slugs. Onboarding writes local config files, and none of them are committed:
 
 | File | Holds |
 |---|---|
 | `~/.config/agent-skills/local.md` | Models, default branch, sibling repos, docs/issue/chat tools, language |
 | `~/.config/team-pr-review/config.json` | Which repos to review, where they are cloned, how to test them, which CI jobs matter |
+| `~/.config/weekly-update/config.json` | Display name, work GitHub orgs, extra repos, Notion weekly & optional RFC databases, issue-tracker links |
 
 `local.md` looks like this:
 
@@ -138,7 +140,7 @@ alwaysApply: true
 npx skills update -g
 ```
 
-The always-on rule is a symlink into the installed `agent-onboard` skill, so this updates the rule too. `local.md` and the PR-review config are left alone.
+The always-on rule is a symlink into the installed `agent-onboard` skill, so this updates the rule too. `local.md` and the per-skill local configs are left alone.
 
 ## Edit the skills yourself
 
@@ -163,5 +165,6 @@ agent-skills/
     ├── rfc-lifecycle/
     ├── post-deploy-qa/
     ├── stakeholder-draft/
-    └── team-pr-review/          # skill, references, and scripts
+    ├── team-pr-review/          # skill, references, and scripts
+    └── weekly-update/           # skill and onboarding script
 ```
